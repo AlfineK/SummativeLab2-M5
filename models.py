@@ -19,3 +19,14 @@ class Workout(db.Model):
     id=db.Column(db.Integer,primary_key=True)
     workout_date=db.Column(db.Date,nullable=False,default=date.today)
     notes=db.Column(db.Text)
+
+
+class WorkoutExcercises(db.Model):
+    __tablename__="workoutexcercises"
+    id=db.Column(db.Integer,primary_key=True)
+    workout_id=db.Column(db.Integer,db.ForeignKey("workouts.id",ondelete="CASCADE"),nullable=False)
+    exercise_id=db.Column(db.Integer,db.ForeignKey("excercises.id",ondelete="CASCADE"),nullable=False)
+    reps=db.Column(db.Integer)
+    sets=db.Column(db.Integer)
+    duration_seconds=db.Column(db.Integer,nullable=False)
+      
