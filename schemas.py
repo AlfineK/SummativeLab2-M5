@@ -1,4 +1,5 @@
-from marshmallow import Schema,fields
+from marshmallow import Schema,fields,post_load
+from models import Workout
 
 class ExcerciseSchema(Schema):
     id=fields.Int(dump_only=True)
@@ -21,3 +22,12 @@ class WorkoutSchema(Schema):
 
     excercises=fields.List(fields.Nested(ExcerciseSchema))
     workoutExcercises=fields.List(fields.Nested(WorkoutExcercisesSchema))
+
+
+class WorkoutCreateSchema(Schema):
+    workout_date=fields.Date(required=True)
+    notes=fields.String()
+
+    @post_load()
+    def make_student(self,data,**kwargs):
+        return Workout(**data)
