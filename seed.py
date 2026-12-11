@@ -4,99 +4,104 @@ from app import app
 from models import Excercise, Workout, WorkoutExcercises, db
 
 
+SEED_DATE = date(2026, 12, 11)
+
+EXERCISES = [
+    {
+        "excercise_name": "Push-Up",
+        "category": "Strength",
+        "equipment_needed": False,
+    },
+    {
+        "excercise_name": "Goblet Squat",
+        "category": "Strength",
+        "equipment_needed": True,
+    },
+    {
+        "excercise_name": "Running",
+        "category": "Cardio",
+        "equipment_needed": False,
+    },
+    {
+        "excercise_name": "Plank",
+        "category": "Core",
+        "equipment_needed": False,
+    },
+]
+
+WORKOUTS = [
+    {
+        "workout_date": SEED_DATE,
+        "notes": "Full-body strength session",
+        "exercises": [
+            ("Push-Up", {"reps": 12, "sets": 3, "duration_seconds": 300}),
+            ("Goblet Squat", {"reps": 10, "sets": 3, "duration_seconds": 360}),
+        ],
+    },
+    {
+        "workout_date": SEED_DATE - timedelta(days=1),
+        "notes": "Cardio and core",
+        "exercises": [
+            ("Running", {"duration_seconds": 1200}),
+            ("Plank", {"sets": 3, "duration_seconds": 180}),
+        ],
+    },
+    {
+        "workout_date": SEED_DATE - timedelta(days=3),
+        "notes": "Recovery session",
+        "exercises": [
+            ("Plank", {"sets": 2, "duration_seconds": 120}),
+        ],
+    },
+]
+
+
 def seed_database():
-    """Replace existing data with valid seed records for every model."""
     with app.app_context():
-        WorkoutExcercises.query.delete()
-        Workout.query.delete()
-        Excercise.query.delete()
+        exercises_by_name = {}
+        for exercise_data in EXERCISES:
+            exercise = Excercise.query.filter_by(**exercise_data).first()
+            if exercise is None:
+                exercise = Excercise(**exercise_data)
+                db.session.add(exercise)
+                db.session.flush()
+            exercises_by_name[exercise.excercise_name] = exercise
 
-        exercises = [
-            Excercise(
-                excercise_name="Push-Up",
-                category="Strength",
-                equipment_needed=False,
-            ),
-            Excercise(
-                excercise_name="Goblet Squat",
-                category="Strength",
-                equipment_needed=True,
-            ),
-            Excercise(
-                excercise_name="Running",
-                category="Cardio",
-                equipment_needed=False,
-            ),
-            Excercise(
-                excercise_name="Plank",
-                category="Core",
-                equipment_needed=False,
-            ),
-        ]
-        db.session.add_all(exercises)
-        db.session.flush()
+        for workout_data in WORKOUTS:
+            workout = Workout.query.filter_by(
+                workout_date=workout_data["workout_date"],
+                notes=workout_data["notes"],
+            ).first()
+            if workout is None:
+                workout = Workout(
+                    workout_date=workout_data["workout_date"],
+                    notes=workout_data["notes"],
+                )
+                db.session.add(workout)
+                db.session.flush()
 
-        workouts = [
-            Workout(
-                workout_date=date.today(),
-                notes="Full-body strength session",
-            ),
-            Workout(
-                workout_date=date.today() - timedelta(days=1),
-                notes="Cardio and core",
-            ),
-            Workout(
-                workout_date=date.today() - timedelta(days=3),
-                notes="Recovery session",
-            ),
-        ]
-        db.session.add_all(workouts)
-        db.session.flush()
+            for exercise_name, details in workout_data["exercises"]:
+                exercise = exercises_by_name[exercise_name]
+                association = WorkoutExcercises.query.filter_by(
+                    workout_id=workout.id,
+                    excercise_id=exercise.id,
+                ).first()
+                if association is None:
+                    db.session.add(
+                        WorkoutExcercises(
+                            workout_id=workout.id,
+                            excercise_id=exercise.id,
+                            **details,
+                        )
+                    )
 
-        workout_exercises = [
-            WorkoutExcercises(
-                workout_id=workouts[0].id,
-                exercise_id=exercises[0].id,
-                reps=12,
-                sets=3,
-                duration_seconds=300,
-            ),
-            WorkoutExcercises(
-                workout_id=workouts[0].id,
-                exercise_id=exercises[1].id,
-                reps=10,
-                sets=3,
-                duration_seconds=360,
-            ),
-            WorkoutExcercises(
-                workout_id=workouts[1].id,
-                exercise_id=exercises[2].id,
-                reps=None,
-                sets=None,
-                duration_seconds=1200,
-            ),
-            WorkoutExcercises(
-                workout_id=workouts[1].id,
-                exercise_id=exercises[3].id,
-                reps=None,
-                sets=3,
-                duration_seconds=180,
-            ),
-            WorkoutExcercises(
-                workout_id=workouts[2].id,
-                exercise_id=exercises[3].id,
-                reps=None,
-                sets=2,
-                duration_seconds=120,
-            ),
-        ]
-        db.session.add_all(workout_exercises)
         db.session.commit()
-
         return {
-            "excercises": len(exercises),
-            "workouts": len(workouts),
-            "workoutexcercises": len(workout_exercises),
+            "excercises": len(EXERCISES),
+            "workouts": len(WORKOUTS),
+            "workoutexcercises": sum(
+                len(workout["exercises"]) for workout in WORKOUTS
+            ),
         }
 
 
