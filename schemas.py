@@ -1,5 +1,5 @@
 from marshmallow import Schema,fields,post_load
-from models import Workout
+from models import Workout,Excercise
 from datetime import date
 
 class ExcerciseSchema(Schema):
@@ -30,5 +30,15 @@ class WorkoutCreateSchema(Schema):
     notes=fields.String()
 
     @post_load()
-    def make_student(self,data,**kwargs):
+    def make_workout(self,data,**kwargs):
         return Workout(**data)
+
+
+class ExcerciseCreateSchema(Schema):
+    excercise_name=fields.String(required=True)
+    category=fields.String(required=True)
+    equipment_needed=fields.Boolean()
+
+    @post_load()
+    def make_excercise(self,data,**kwargs):
+        return Excercise(**data)

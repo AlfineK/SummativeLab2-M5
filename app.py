@@ -1,7 +1,7 @@
 from flask import Flask,make_response,jsonify,request
 from flask_migrate import Migrate
 from models import db,Excercise,Workout
-from schemas import WorkoutSchema,WorkoutCreateSchema
+from schemas import WorkoutSchema,WorkoutCreateSchema,ExcerciseSchema,ExcerciseCreateSchema
 from marshmallow import ValidationError
 
 
@@ -29,7 +29,7 @@ def get_workouts():
     workouts_data=workout_schema.dump(workouts)
 
     if not workouts:
-        return make_response(jsonify({"message":"no workouts found"})),404
+        return make_response(jsonify({"message":"no workouts found"})),400
 
     return make_response(jsonify(workouts_data)),200
 
@@ -39,7 +39,7 @@ def get_workout(id):
     workout=Workout.query.get(id)
 
     if not workout:
-        return make_response(jsonify({"message":"workout not found"})),404
+        return make_response(jsonify({"message":"workout not found"})),400
     
     workout_data=WorkoutSchema().dump(workout)
     return make_response(jsonify(workout_data)),200
@@ -58,6 +58,70 @@ def create_workout():
         return make_response(jsonify(workout_data)),201
     except ValidationError as error:
         return make_response(jsonify(error.messages)),400
+
+
+@app.route('/workouts/<int:id>',methods=['DELETE'])
+def delete_workout(id):
+    workout=Workout.query.get(id)
+    if not workout:
+        return make_response(jsonify({"message":"workout not found"})),400
+
+    db.session.delete(workout)
+    db.session.commit()
+    return make_response(jsonify({})),204
+
+
+
+@app.route('/excercises',methods=['GET'])
+def get_excercises():
+    excercises=Excercise.query.all()
+    excercise_schema=ExcerciseSchema(many=True)
+    excercises_data=excercise_schema.dump(excercises)
+
+    if not excercises:
+        return make_response(jsonify({"message":"no excercises found"})),400
+
+    return make_response(jsonify(excercises_data)),200
+
+
+@app.route('/excercises/<int:id>',methods=['GET'])
+def get_excercise(id):
+    excercise=Excercise.query.get(id)
+
+    if not excercise:
+        return make_response(jsonify({"message":"excercise not found"})),400
+    
+    excercise_data=ExcerciseSchema().dump(excercise)
+    return make_response(jsonify(excercise_data)),200
+
+
+@app.route('/excercises',methods=['POST'])
+def create_excercise():
+    data=request.get_json()
+
+    try:
+        excercise=ExcerciseCreateSchema().load(data)
+        db.session.add(excercise)
+        db.session.commit()
+
+        excercise_data=ExcerciseSchema().dump(excercise)
+        return make_response(jsonify(excercise_data)),201
+    except ValidationError as error:
+        return make_response(jsonify(error.messages)),400
+
+
+
+
+@app.route('/excercises/<int:id>',methods=['DELETE'])
+def delete_excercise(id):
+    excercise=Excercise.query.get(id)
+    if not excercise:
+        return make_response(jsonify({"message":"excercise not found"})),400
+
+    db.session.delete(excercise)
+    db.session.commit()
+    return make_response(jsonify({})),204
+
 
 
 if __name__=="__main__":
