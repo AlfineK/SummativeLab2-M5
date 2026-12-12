@@ -14,6 +14,7 @@ class Excercise(db.Model):
 
     workoutexcercises=db.relationship("WorkoutExcercises",back_populates="excercise",cascade="all,delete-orphan")
 
+
     workouts=association_proxy(
         "workoutexcercises",
         "workout",
@@ -33,6 +34,7 @@ class Workout(db.Model):
 
 
     workoutexcercises=db.relationship("WorkoutExcercises",back_populates="workout",cascade="all,delete-orphan")
+    
 
     excercises=association_proxy(
         "workoutexcercises",

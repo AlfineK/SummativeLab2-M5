@@ -1,5 +1,6 @@
 from marshmallow import Schema,fields,post_load
 from models import Workout
+from datetime import date
 
 class ExcerciseSchema(Schema):
     id=fields.Int(dump_only=True)
@@ -25,7 +26,7 @@ class WorkoutSchema(Schema):
 
 
 class WorkoutCreateSchema(Schema):
-    workout_date=fields.Date(required=True)
+    workout_date=fields.Date(load_default=date.today)
     notes=fields.String()
 
     @post_load()
