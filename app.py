@@ -1,7 +1,7 @@
 from flask import Flask,make_response,jsonify,request
 from flask_migrate import Migrate
 from models import db,Excercise,Workout
-from schemas import WorkoutSchema,WorkoutCreateSchema,ExcerciseSchema,ExcerciseCreateSchema
+from schemas import WorkoutSchema,WorkoutCreateSchema,ExcerciseSchema,ExcerciseCreateSchema,WorkoutExcercisesCreateSchema
 from marshmallow import ValidationError
 
 
@@ -121,6 +121,23 @@ def delete_excercise(id):
     db.session.delete(excercise)
     db.session.commit()
     return make_response(jsonify({})),204
+
+
+@app.route('/workouts/<workout_id>/exercises/<exercise_id>/workout_exercises',methods=['POST'])
+def create_workout_excercise():
+    data=request.get_json()
+
+    try:
+        workout_excercises=WorkoutExcercisesCreateSchema().load(data)
+        db.session.add(workout_excercises)
+        db.session.commit()
+
+        workout_excercises_data=ExcerciseSchema().dump(workout_excercises)
+        return make_response(jsonify(workout_excercises_data)),201
+    except ValidationError as error:
+        return make_response(jsonify(error.messages)),400
+
+    #really tried to make this post endpoint work but I couldnot fathom a way to make it work
 
 
 
