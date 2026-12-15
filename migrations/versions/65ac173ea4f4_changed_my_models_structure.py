@@ -1,8 +1,8 @@
-"""redid the initialization of migrations
+"""changed my models structure
 
-Revision ID: 4a857512343e
+Revision ID: 65ac173ea4f4
 Revises: 
-Create Date: 2026-12-11 17:56:25.755477
+Create Date: 2026-12-15 13:48:23.216746
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '4a857512343e'
+revision = '65ac173ea4f4'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -27,8 +27,8 @@ def upgrade():
     )
     op.create_table('workouts',
     sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('workout_date', sa.Date(), nullable=False),
-    sa.Column('notes', sa.Text(), nullable=True),
+    sa.Column('date', sa.Date(), nullable=False),
+    sa.Column('notes', sa.String(), nullable=True),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('workoutexcercises',

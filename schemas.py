@@ -18,7 +18,7 @@ class WorkoutExcercisesSchema(Schema):
 
 class WorkoutSchema(Schema):
     id=fields.Int(dump_only=True)
-    workout_date=fields.Date()
+    date=fields.Date()
     notes=fields.String()
 
     excercises=fields.List(fields.Nested(ExcerciseSchema))
@@ -38,7 +38,7 @@ class WorkoutSchema(Schema):
 
 
 class WorkoutCreateSchema(Schema):
-    workout_date=fields.Date(load_default=date.today)
+    date=fields.Date(load_default=date.today)
     notes=fields.String()
 
     @post_load()

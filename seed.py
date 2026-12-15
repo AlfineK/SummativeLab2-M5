@@ -4,7 +4,7 @@ from app import app
 from models import Excercise, Workout, WorkoutExcercises, db
 
 
-SEED_DATE = date(2026, 12, 11)
+SEED_DATE = date(2026, 12, 15)
 
 EXERCISES = [
     {
@@ -27,11 +27,16 @@ EXERCISES = [
         "category": "Core",
         "equipment_needed": False,
     },
+    {
+        "excercise_name": "Dead Bug",
+        "category": "Core",
+        "equipment_needed": False,
+    },
 ]
 
 WORKOUTS = [
     {
-        "workout_date": SEED_DATE,
+        "date": SEED_DATE,
         "notes": "Full-body strength session",
         "exercises": [
             ("Push-Up", {"reps": 12, "sets": 3, "duration_seconds": 300}),
@@ -39,7 +44,7 @@ WORKOUTS = [
         ],
     },
     {
-        "workout_date": SEED_DATE - timedelta(days=1),
+        "date": SEED_DATE - timedelta(days=1),
         "notes": "Cardio and core",
         "exercises": [
             ("Running", {"duration_seconds": 1200}),
@@ -47,10 +52,27 @@ WORKOUTS = [
         ],
     },
     {
-        "workout_date": SEED_DATE - timedelta(days=3),
-        "notes": "Recovery session",
+        "date": SEED_DATE - timedelta(days=2),
+        "notes": "Core stability",
         "exercises": [
-            ("Plank", {"sets": 2, "duration_seconds": 120}),
+            ("Plank", {"sets": 3, "duration_seconds": 150}),
+            ("Dead Bug", {"reps": 10, "sets": 3, "duration_seconds": 240}),
+        ],
+    },
+    {
+        "date": SEED_DATE - timedelta(days=3),
+        "notes": "Upper-body strength",
+        "exercises": [
+            ("Push-Up", {"reps": 15, "sets": 4, "duration_seconds": 360}),
+            ("Plank", {"sets": 3, "duration_seconds": 180}),
+        ],
+    },
+    {
+        "date": SEED_DATE - timedelta(days=4),
+        "notes": "Lower-body and core",
+        "exercises": [
+            ("Goblet Squat", {"reps": 12, "sets": 3, "duration_seconds": 420}),
+            ("Dead Bug", {"reps": 12, "sets": 3, "duration_seconds": 240}),
         ],
     },
 ]
@@ -60,7 +82,9 @@ def seed_database():
     with app.app_context():
         exercises_by_name = {}
         for exercise_data in EXERCISES:
-            exercise = Excercise.query.filter_by(**exercise_data).first()
+            exercise = Excercise.query.filter_by(
+                excercise_name=exercise_data["excercise_name"]
+            ).first()
             if exercise is None:
                 exercise = Excercise(**exercise_data)
                 db.session.add(exercise)
@@ -69,12 +93,12 @@ def seed_database():
 
         for workout_data in WORKOUTS:
             workout = Workout.query.filter_by(
-                workout_date=workout_data["workout_date"],
+                date=workout_data["date"],
                 notes=workout_data["notes"],
             ).first()
             if workout is None:
                 workout = Workout(
-                    workout_date=workout_data["workout_date"],
+                    date=workout_data["date"],
                     notes=workout_data["notes"],
                 )
                 db.session.add(workout)

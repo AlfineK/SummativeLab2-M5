@@ -29,7 +29,7 @@ class Excercise(db.Model):
 class Workout(db.Model):
     __tablename__="workouts"
     id=db.Column(db.Integer,primary_key=True)
-    workout_date=db.Column(db.Date,nullable=False,default=date.today)
+    date=db.Column(db.Date,nullable=False,default=date.today)
     notes=db.Column(db.String)
 
 

@@ -34,14 +34,14 @@ cd <project-folder>
 ## 2.Create and activate a virtual environment
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate  
+python3 -m venv .venv
+source .venv/bin/activate  
 ```
 
 ## 3.Install dependencies
 
 ```bash
-pip install flask flask-sqlalchemy flask-migrate marshmallow
+pip install -r requirements.txt
 ```
 
 ## 4.Initialize and apply database migrations
@@ -68,7 +68,7 @@ The API will run at <http://127.0.0.1:5000>
 
 ### Data Models
 
-* Workout (workouts): Tracks individual workout sessions with id, workout_date (defaults to current date), and notes.
+* Workout (workouts): Tracks individual workout sessions with id, date (defaults to current date), and notes.
 
 * Excercise (excercises): Stores exercise definitions including id, excercise_name, category (e.g., Strength, Cardio, Core), and equipment_needed (boolean).
 
@@ -88,7 +88,7 @@ The API will run at <http://127.0.0.1:5000>
 | :--- | :--- | :--- | :--- |
 | `GET` | `/workouts` | Retrieve all workouts with nested exercises | — |
 | `GET` | `/workouts/<id>` | Retrieve a single workout by ID | — |
-| `POST` | `/workouts` | Create a new workout | `{"workout_date": "YYYY-MM-DD", "notes": "string"}` *(both optional)* |
+| `POST` | `/workouts` | Create a new workout | `{"date": "YYYY-MM-DD", "notes": "string"}` *(both optional)* |
 | `DELETE` | `/workouts/<id>` | Delete a workout and its associated records | — |
 
 ### Exercises
