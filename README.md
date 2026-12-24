@@ -44,11 +44,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## 4.Initialize and apply database migrations
+## 4.Apply database migrations
 
 ```bash
-flask db init
-flask db migrate -m "Initial migration"
 flask db upgrade
 ```
 
@@ -70,9 +68,9 @@ The API will run at <http://127.0.0.1:5000>
 
 * Workout (workouts): Tracks individual workout sessions with id, date (defaults to current date), and notes.
 
-* Excercise (excercises): Stores exercise definitions including id, excercise_name, category (e.g., Strength, Cardio, Core), and equipment_needed (boolean).
+* Exercise (exercises): Stores exercise definitions including id, exercise_name, category (e.g., Strength, Cardio, Core), and equipment_needed (boolean).
 
-* WorkoutExcercises (workoutexcercises): Join table linking workouts and exercises with a unique constraint on (workout_id, excercise_id). Stores reps, sets, and duration_seconds (required), and cascades deletions from parent records.
+* WorkoutExercises (workoutexercises): Join table linking workouts and exercises with a unique constraint on (workout_id, exercise_id). Stores reps, sets, and duration_seconds (required), and cascades deletions from parent records.
 
 ## API Endpoints
 
@@ -95,10 +93,10 @@ The API will run at <http://127.0.0.1:5000>
 
 | Method | Endpoint | Description | Request Body (JSON) |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/excercises` | Retrieve all exercises | — |
-| `GET` | `/excercises/<id>` | Retrieve a single exercise by ID | — |
-| `POST` | `/excercises` | Create a new exercise | `{"excercise_name": "string", "category": "string", "equipment_needed": bool}` |
-| `DELETE` | `/excercises/<id>` | Delete an exercise by ID | — |
+| `GET` | `/exercises` | Retrieve all exercises | — |
+| `GET` | `/exercises/<id>` | Retrieve a single exercise by ID | — |
+| `POST` | `/exercises` | Create a new exercise | `{"exercise_name": "string", "category": "string", "equipment_needed": bool}` |
+| `DELETE` | `/exercises/<id>` | Delete an exercise by ID | — |
 
 ### Workout Exercises
 
